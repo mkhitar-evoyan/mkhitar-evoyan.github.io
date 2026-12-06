@@ -2,7 +2,7 @@
 
 A one-page, responsive portfolio for GitHub Pages, built with plain HTML, CSS and a small JavaScript file. No build tools or dependencies are required.
 
-The home, projects and about sections are all in `index.html`. Project photos are stored in `assets/`; source links and photo credits appear alongside the relevant projects.
+The home, projects and about sections are all in index.html. The projects section uses accessible tabs and photo slideshows. Project photos are stored in assets/ and displayed without cropping; source links and photo credits appear alongside the relevant projects.
 
 ## Publish as a personal GitHub Pages site
 
@@ -13,3 +13,4 @@ The home, projects and about sections are all in `index.html`. Project photos ar
 5. GitHub Pages publishes the site at `https://mkhitar-evoyan.github.io/`.
 
 The account email is only used for GitHub sign-in and is not shown on the public site. The page links to public project records and LinkedIn; it does not include a CV download.
+
