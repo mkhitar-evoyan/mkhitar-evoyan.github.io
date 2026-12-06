@@ -1,13 +1,15 @@
 # Mkhitar Evoyan — Portfolio
 
-Static, responsive portfolio for GitHub Pages. It uses plain HTML, CSS and a small JavaScript file; no build tools or dependencies are required.
+A one-page, responsive portfolio for GitHub Pages, built with plain HTML, CSS and a small JavaScript file. No build tools or dependencies are required.
+
+The home, projects and about sections are all in `index.html`. Project photos are stored in `assets/`; source links and photo credits appear alongside the relevant projects.
 
 ## Publish as a personal GitHub Pages site
 
 1. Sign in to the GitHub account for Mkhitar Evoyan.
-2. Create a public repository named `mkhitar-evoyan.github.io` if that is the account username. GitHub usernames are case-insensitive; use the exact signed-in username.
-3. Upload the contents of this folder to the repository root. Keep `index.html` and the other site files together at the root.
-4. In the repository, open Settings → Pages. Choose Deploy from a branch, select `main` and `/ (root)`, then save.
-5. GitHub Pages will publish the site at `https://mkhitar-evoyan.github.io/` after its first deployment.
+2. Use the public repository `mkhitar-evoyan.github.io`.
+3. Keep `index.html`, `style.css`, `site.js` and the `assets` folder at the repository root.
+4. In Settings → Pages, choose Deploy from a branch, select `main` and `/ (root)`, then save.
+5. GitHub Pages publishes the site at `https://mkhitar-evoyan.github.io/`.
 
-The account email is used only for GitHub sign-in and is intentionally not shown on the public site. The site has no CV download. Project descriptions link to the original public records; add original photographs and any confirmed individual contributions when available.
+The account email is only used for GitHub sign-in and is not shown on the public site. The page links to public project records and LinkedIn; it does not include a CV download.
