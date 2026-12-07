@@ -189,7 +189,7 @@ document.querySelectorAll("[data-slideshow]").forEach((gallery) => {
 
       window.setInterval(() => {
         const panel = gallery.closest("[data-project-panel]");
-        const paused = document.hidden || panel?.hidden || gallery.matches(":hover") || gallery.contains(document.activeElement);
+        const paused = document.hidden || panel?.hidden;
         if (!paused) showSlide(activeIndex + 1, 1);
       }, 3000);
     }
