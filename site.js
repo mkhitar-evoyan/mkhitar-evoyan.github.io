@@ -83,23 +83,75 @@ document.querySelectorAll("[data-slideshow]").forEach((gallery) => {
   if (!slides.length) return;
 
   let activeIndex = Math.max(0, slides.findIndex((slide) => slide.classList.contains("is-active")));
+  let animationToken = 0;
+  let slideAnimations = [];
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const showSlide = (index) => {
-    activeIndex = (index + slides.length) % slides.length;
-    slides.forEach((slide, slideIndex) => {
-      const active = slideIndex === activeIndex;
-      slide.hidden = !active;
-      slide.classList.toggle("is-active", active);
-      slide.setAttribute("aria-hidden", String(!active));
-    });
-
+  const updateControls = () => {
     const label = slides[activeIndex].dataset.caption || ("Photo " + (activeIndex + 1));
     if (caption) caption.textContent = label;
     if (count) count.textContent = String(activeIndex + 1).padStart(2, "0") + " / " + String(slides.length).padStart(2, "0");
-
     [...(dots?.children || [])].forEach((dot, dotIndex) => {
       dot.setAttribute("aria-pressed", String(dotIndex === activeIndex));
     });
+  };
+
+  const setOnlySlide = (index) => {
+    slides.forEach((slide, slideIndex) => {
+      const active = slideIndex === index;
+      slide.hidden = !active;
+      slide.classList.toggle("is-active", active);
+      slide.setAttribute("aria-hidden", String(!active));
+      slide.style.zIndex = "";
+    });
+  };
+
+  const showSlide = (index, direction = 1, animate = true) => {
+    const nextIndex = (index + slides.length) % slides.length;
+    slideAnimations.forEach((animation) => animation.cancel());
+    slideAnimations = [];
+
+    if (nextIndex === activeIndex) {
+      setOnlySlide(activeIndex);
+      updateControls();
+      return;
+    }
+
+    const previousIndex = activeIndex;
+    activeIndex = nextIndex;
+    const canAnimate = animate && !reducedMotion && slides.length > 1 && typeof slides[nextIndex].animate === "function";
+
+    if (!canAnimate) {
+      setOnlySlide(activeIndex);
+    } else {
+      const token = ++animationToken;
+      slides.forEach((slide, slideIndex) => {
+        const visible = slideIndex === previousIndex || slideIndex === activeIndex;
+        slide.hidden = !visible;
+        slide.classList.toggle("is-active", slideIndex === activeIndex);
+        slide.setAttribute("aria-hidden", String(slideIndex !== activeIndex));
+        slide.style.zIndex = slideIndex === activeIndex ? "2" : "1";
+      });
+
+      const duration = 460;
+      const outgoing = slides[previousIndex].animate(
+        [{ transform: "translateX(0)" }, { transform: "translateX(" + (-direction * 100) + "%)" }],
+        { duration, easing: "cubic-bezier(.22,.61,.36,1)", fill: "both" }
+      );
+      const incoming = slides[activeIndex].animate(
+        [{ transform: "translateX(" + (direction * 100) + "%)" }, { transform: "translateX(0)" }],
+        { duration, easing: "cubic-bezier(.22,.61,.36,1)", fill: "both" }
+      );
+      slideAnimations = [outgoing, incoming];
+      incoming.onfinish = () => {
+        if (token !== animationToken) return;
+        setOnlySlide(activeIndex);
+        slideAnimations.forEach((animation) => animation.cancel());
+        slideAnimations = [];
+      };
+    }
+
+    updateControls();
   };
 
   if (dots && slides.length > 1) {
@@ -110,7 +162,7 @@ document.querySelectorAll("[data-slideshow]").forEach((gallery) => {
       dot.className = "gallery-dot";
       dot.setAttribute("aria-label", "Show photo " + (index + 1) + ": " + (slide.dataset.caption || ""));
       dot.setAttribute("aria-pressed", "false");
-      dot.addEventListener("click", () => showSlide(index));
+      dot.addEventListener("click", () => showSlide(index, index >= activeIndex ? 1 : -1));
       dots.append(dot);
     });
   } else if (dots) {
@@ -121,15 +173,14 @@ document.querySelectorAll("[data-slideshow]").forEach((gallery) => {
     if (previous) previous.hidden = true;
     if (next) next.hidden = true;
   } else {
-    previous?.addEventListener("click", () => showSlide(activeIndex - 1));
-    next?.addEventListener("click", () => showSlide(activeIndex + 1));
+    previous?.addEventListener("click", () => showSlide(activeIndex - 1, -1));
+    next?.addEventListener("click", () => showSlide(activeIndex + 1, 1));
 
     gallery.addEventListener("keydown", (event) => {
-      if (event.key === "ArrowLeft") showSlide(activeIndex - 1);
-      if (event.key === "ArrowRight") showSlide(activeIndex + 1);
+      if (event.key === "ArrowLeft") showSlide(activeIndex - 1, -1);
+      if (event.key === "ArrowRight") showSlide(activeIndex + 1, 1);
     });
 
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!reducedMotion) {
       slides.forEach((slide) => {
         const image = slide.querySelector("img");
@@ -139,10 +190,10 @@ document.querySelectorAll("[data-slideshow]").forEach((gallery) => {
       window.setInterval(() => {
         const panel = gallery.closest("[data-project-panel]");
         const paused = document.hidden || panel?.hidden || gallery.matches(":hover") || gallery.contains(document.activeElement);
-        if (!paused) showSlide(activeIndex + 1);
+        if (!paused) showSlide(activeIndex + 1, 1);
       }, 3000);
     }
   }
 
-  showSlide(activeIndex);
+  showSlide(activeIndex, 1, false);
 });
