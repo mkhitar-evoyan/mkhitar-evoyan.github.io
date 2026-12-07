@@ -2,7 +2,7 @@
 
 A one-page, responsive portfolio for GitHub Pages, built with plain HTML, CSS and a small JavaScript file. No build tools or dependencies are required.
 
-The home, projects and about sections are all in index.html. The projects section uses accessible tabs and photo slideshows. Project photos are stored in assets/ and displayed without cropping; source links and photo credits appear alongside the relevant projects.
+The home, projects and about sections are all in index.html. The projects section uses accessible tabs, with BlueWave first, and photo slideshows that advance every three seconds. Project photos and the profile portrait are stored in assets/ and displayed without cropping; the work ticker loops continuously.
 
 ## Publish as a personal GitHub Pages site
 

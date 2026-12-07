@@ -128,6 +128,20 @@ document.querySelectorAll("[data-slideshow]").forEach((gallery) => {
       if (event.key === "ArrowLeft") showSlide(activeIndex - 1);
       if (event.key === "ArrowRight") showSlide(activeIndex + 1);
     });
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reducedMotion) {
+      slides.forEach((slide) => {
+        const image = slide.querySelector("img");
+        if (image) image.loading = "eager";
+      });
+
+      window.setInterval(() => {
+        const panel = gallery.closest("[data-project-panel]");
+        const paused = document.hidden || panel?.hidden || gallery.matches(":hover") || gallery.contains(document.activeElement);
+        if (!paused) showSlide(activeIndex + 1);
+      }, 3000);
+    }
   }
 
   showSlide(activeIndex);
